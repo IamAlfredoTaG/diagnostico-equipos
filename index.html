@@ -151,6 +151,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <script>
 {
 const WA='18297314072';
+const HOJA='https://script.google.com/macros/s/AKfycbwF3-XqXhbDDzIYGm8XP1zDEJoWGifDDfAn7PeLXwVmtQjX4NzNkRMD4wtXv5I3Gi_i/exec';
 const AREAS=[
  {k:'c',n:'Comunicación',j:'Hagan una reunión corta y fija cada semana, con los acuerdos por escrito. Evita la mayoría de los malentendidos y retrasos.',e:'Cuando recibas una instrucción, repítela con tus palabras para confirmar, y deja por escrito (WhatsApp o correo) los acuerdos importantes.'},
  {k:'p',n:'Forma de trabajar',j:'Pongan por escrito, paso a paso, las 5 tareas más importantes. Cuando un error se repita, corrijan la causa, no a la persona.',e:'Haz tu propia lista de pasos para las tareas que más se complican, y cuando veas un error que se repite, propón cómo evitarlo.'},
@@ -202,6 +203,7 @@ $('frm').addEventListener('submit',ev=>{
  if(bad.length){bad.forEach(id=>$(id).classList.add('err'));$('msg').textContent=telBad?'Revisa el número de WhatsApp (10 dígitos).':'Completa los campos marcados con *.';$(bad[0]).focus();return}
  $('msg').textContent='';show(a);
 });
+let sent=false;
 function show(a){
  const e=emp();const v=id=>$(id).value.trim();
  const sc=AREAS.map(ar=>{const pts=Q.reduce((s,q,i)=>s+(q.a===ar.k?a[i]:0),0);return{...ar,p:Math.round(pts/4*100)}});
@@ -226,6 +228,8 @@ function show(a){
   'Puntuación total: '+tot+'/100 ('+lvl[0]+')',...sc.map(s=>s.n+': '+s.p),'',
   'Respuestas:',...Q.map((q,i)=>(i+1)+'. '+q.o[a[i]])].join('\n');
  $('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);
+ const fila=[rol(),v('nombre'),e?'':v('cargo'),v('empresa'),v('sector'),v('empleados'),v('tel'),e?'':v('correo'),v('ciudad'),v('reco'),il.join(', '),tot,lvl[0],...sc.map(s=>s.p),...Q.map((q,i)=>q.o[a[i]])];
+ if(!sent){sent=true;try{fetch(HOJA,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fila})}).catch(()=>{sent=false})}catch(x){sent=false}}
  if(e){
   $('ctah').textContent='¿Te gustaría una capacitación en tu empresa?';
   $('ctap').textContent='Nosotros nos acercamos a tu empresa por nuestra cuenta, sin mencionarte nunca. Tu mensaje llega solo a nosotros.';
