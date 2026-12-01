@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diagnóstico Pyme YARA</title>
+<title>Diagnóstico de equipos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9edf3);--soft:light-dark(#5a6170,#a3abba);--line:light-dark(#d9dde5,#2a303b);--card:light-dark(#f5f7fa,#161a22);--pru:light-dark(#0b4f8a,#6fb0ee);--prub:#0b4f8a;--car:light-dark(#c1121f,#ff6b74);--ok:light-dark(#0b4f8a,#6fb0ee)}
+/* VOICE serio, cálido y breve; sirve igual al dueño que al colaborador
+   IDEA una ficha de diagnóstico impresa que se llena con el dedo
+   PICTURE el formulario mismo; al final la ficha de resultado con barras por área
+   COLOUR blanco, tinta #10131a, prusia #0b4f8a, carmín #c1121f para lo urgente
+   TYPE Literata 700 títulos + Literata texto
+   LAYOUT una columna tranquila; banda arriba; barra de progreso fija abajo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9edf3);--soft:light-dark(#5a6170,#a3abba);--line:light-dark(#d9dde5,#2a303b);--card:light-dark(#f5f7fa,#161a22);--pru:light-dark(#0b4f8a,#6fb0ee);--prub:#0b4f8a;--car:light-dark(#c1121f,#ff6b74)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
 .top{background:var(--prub);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(24px,4vw,40px)}
 .wrap{max-width:720px;margin:0 auto}
-.brand{font-weight:700;font-size:15px;letter-spacing:.01em;opacity:.9;margin:0 0 18px}
-.brand span{font-weight:400;opacity:.8}
+.brand{font-weight:600;font-size:15px;opacity:.85;margin:0 0 18px}
 h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
 .lead{margin:0;max-width:56ch;color:#dbe7f5}
 .meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:15px;color:#cfe0f2}
@@ -26,11 +31,14 @@ h2{font-size:24px;line-height:1.15;margin:40px 0 4px;letter-spacing:-.01em}
 .q p{margin:0 0 12px;font-weight:600}
 .q p b{color:var(--pru);margin-right:6px}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts.many{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opt{position:relative}
 .opt input{position:absolute;opacity:0;inset:0}
 .opt label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;line-height:1.25;cursor:pointer;transition:border-color .15s,background .15s}
 .opt input:checked+label{border-color:var(--pru);background:color-mix(in srgb,var(--pru) 14%,var(--bg));font-weight:600}
 .opt input:focus-visible+label{outline:3px solid var(--pru);outline-offset:2px}
+.conf{display:none;margin:14px 0 0;padding:14px 16px;border-radius:10px;background:color-mix(in srgb,var(--pru) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--pru) 35%,var(--bg));font-size:15px}
+.conf strong{color:var(--pru)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:8px}
 .f{display:flex;flex-direction:column;gap:6px}
 .f.full{grid-column:1/-1}
@@ -39,10 +47,11 @@ h2{font-size:24px;line-height:1.15;margin:40px 0 4px;letter-spacing:-.01em}
 .f label small{font-weight:400;color:var(--soft)}
 input[type=text],input[type=tel],input[type=email],select{font:16px Literata,Georgia,serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px;min-height:48px;width:100%}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pru);outline-offset:2px}
-.f .err{border-color:var(--car)}
+.err{border-color:var(--car)!important}
+.hide{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border:0;border-radius:10px;background:var(--prub);color:#fff;font:600 17px Literata,Georgia,serif;cursor:pointer;text-decoration:none}
 .btn.wa{background:#128c4a}
-.btn.ghost{background:transparent;color:var(--pru);border:1.5px solid var(--line)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid #ffffff66}
 .msg{color:var(--car);font-size:15px;margin:12px 0 0;min-height:1.4em}
 .privacy{color:var(--soft);font-size:14px;margin:14px 0 0}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
@@ -70,56 +79,69 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .cta p{margin:0 0 16px;color:#dbe7f5}
 .cta .btns{display:flex;flex-wrap:wrap;gap:10px}
 .cta small{display:block;margin-top:12px;color:#cfe0f2;font-size:14px}
-@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opt label{justify-content:flex-start;text-align:left;min-height:48px}.fields{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 3.2em}.row .rt{grid-column:1/-1;grid-row:2}.score{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts,.opts.many{grid-template-columns:minmax(0,1fr)}.opt label{justify-content:flex-start;text-align:left;min-height:48px}.fields{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 3.2em}.row .rt{grid-column:1/-1;grid-row:2}.score{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fill,.opt label{transition:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <p class="brand">yará <span>consulting &amp; training</span></p>
-  <h1>¿Qué tan preparado está tu negocio para crecer en 2027?</h1>
-  <p class="lead">Diagnóstico rápido para pymes: 10 preguntas sobre ventas, servicio, equipo, gestión y tecnología. Al terminar ves tu puntuación y tus 3 áreas a mejorar.</p>
-  <div class="meta"><span>Unos 4 minutos</span><span>Gratis</span><span>Resultado al instante</span></div>
+  <p class="brand">Diagnóstico de equipos de trabajo</p>
+  <h1>¿Qué tan bien funciona tu lugar de trabajo?</h1>
+  <p class="lead">10 preguntas sobre comunicación, forma de trabajar, equipo, capacitación y servicio. Sirve igual si diriges el negocio o si formas parte del equipo. Al terminar ves tu resultado y 3 consejos prácticos.</p>
+  <div class="meta"><span>Unos 4 minutos</span><span>Gratis</span><span>Confidencial</span></div>
 </div></header>
 
 <main><div class="wrap">
 <form id="frm" novalidate>
-  <h2>1. Tu negocio hoy</h2>
+  <h2>1. ¿Cuál es tu rol?</h2>
+  <p class="sub">Así ajustamos el resultado a lo que puedes hacer desde tu puesto.</p>
+  <div class="q" id="qrol"><div class="opts" role="radiogroup">
+    <div class="opt"><input type="radio" name="rol" id="rol0" value="Dueño o gerente"><label for="rol0">Dueño o gerente</label></div>
+    <div class="opt"><input type="radio" name="rol" id="rol1" value="Supervisor o encargado"><label for="rol1">Supervisor o encargado</label></div>
+    <div class="opt"><input type="radio" name="rol" id="rol2" value="Colaborador"><label for="rol2">Colaborador</label></div>
+  </div>
+  <p class="conf" id="conf"><strong>Tus respuestas son confidenciales.</strong> Tu empresa nunca sabrá que llenaste este diagnóstico. Solo pedimos el nombre de la empresa; tus datos personales son opcionales.</p></div>
+
+  <h2>2. Tu lugar de trabajo hoy</h2>
   <p class="sub">Responde como está hoy, no como te gustaría que estuviera.</p>
   <div id="qs"></div>
 
-  <h2>2. ¿A quién le enviamos el resultado?</h2>
-  <p class="sub">Con estos datos te mostramos el resultado y, si quieres, te contactamos para el diagnóstico gratis.</p>
+  <h2>3. ¿Qué te gustaría aprender o mejorar?</h2>
+  <p class="sub">Elige todas las que quieras.</p>
+  <div class="q" id="qint"><div class="opts many" id="ints"></div></div>
+
+  <h2 id="h4">4. Tus datos</h2>
+  <p class="sub" id="s4">Para mostrarte el resultado y, si quieres, contactarte.</p>
   <div class="fields">
-    <div class="f"><label for="nombre">Nombre y apellido <i>*</i></label><input type="text" id="nombre" autocomplete="name"></div>
-    <div class="f"><label for="cargo">Cargo <small>(dueño, gerente…)</small></label><input type="text" id="cargo" autocomplete="organization-title"></div>
-    <div class="f"><label for="empresa">Nombre de la empresa <i>*</i></label><input type="text" id="empresa" autocomplete="organization"></div>
-    <div class="f"><label for="sector">Sector <i>*</i></label>
-      <select id="sector"><option value="">Elige uno</option><option>Comercio / tienda</option><option>Muebles y electrodomésticos</option><option>Belleza y cuidado personal</option><option>Restaurante / alimentos</option><option>Servicios profesionales</option><option>Seguros / finanzas</option><option>Salud</option><option>Manufactura</option><option>Construcción</option><option>Educación</option><option>Turismo / hotelería</option><option>Otro</option></select></div>
-    <div class="f"><label for="empleados">Número de empleados <i>*</i></label>
+    <div class="f" data-r="j"><label for="nombre">Nombre y apellido <i class="rq">*</i><small class="op">(opcional)</small></label><input type="text" id="nombre" autocomplete="name"></div>
+    <div class="f" data-only="j"><label for="cargo">Cargo <small>(opcional)</small></label><input type="text" id="cargo" autocomplete="organization-title"></div>
+    <div class="f" data-r="all"><label for="empresa">Nombre de la empresa <i>*</i></label><input type="text" id="empresa" autocomplete="organization"></div>
+    <div class="f" data-r="all"><label for="sector">Sector <i>*</i></label>
+      <select id="sector"><option value="">Elige uno</option><option>Comercio / tienda</option><option>Belleza y cuidado personal</option><option>Restaurante / alimentos</option><option>Servicios profesionales</option><option>Seguros / finanzas</option><option>Salud</option><option>Educación / colegio</option><option>Manufactura</option><option>Construcción</option><option>Turismo / hotelería</option><option>Gobierno / institución</option><option>Otro</option></select></div>
+    <div class="f" data-r="all"><label for="empleados">Personas en la empresa <i>*</i></label>
       <select id="empleados"><option value="">Elige uno</option><option>1 a 5</option><option>6 a 15</option><option>16 a 50</option><option>51 a 100</option><option>Más de 100</option></select></div>
-    <div class="f"><label for="tel">WhatsApp <i>*</i></label><input type="tel" id="tel" autocomplete="tel" placeholder="809 000 0000"></div>
-    <div class="f"><label for="correo">Correo <small>(opcional)</small></label><input type="email" id="correo" autocomplete="email"></div>
+    <div class="f" data-r="j"><label for="tel">WhatsApp <i class="rq">*</i><small class="op">(opcional)</small></label><input type="tel" id="tel" autocomplete="tel" placeholder="809 000 0000"></div>
+    <div class="f" data-only="j"><label for="correo">Correo <small>(opcional)</small></label><input type="email" id="correo" autocomplete="email"></div>
     <div class="f"><label for="ciudad">Ciudad <small>(opcional)</small></label><input type="text" id="ciudad" autocomplete="address-level2"></div>
-    <div class="f full"><label for="reco">¿Quién te recomendó este diagnóstico? <i>*</i></label><input type="text" id="reco" placeholder="Nombre de la persona que te lo envió"></div>
+    <div class="f full" data-r="all"><label for="reco">¿Quién te envió este diagnóstico? <i>*</i></label><input type="text" id="reco" placeholder="Nombre de la persona que te lo envió"></div>
   </div>
   <p class="msg" id="msg" role="alert"></p>
   <button class="btn" type="submit">Ver mi resultado</button>
-  <p class="privacy">Tus datos solo los ve el equipo de YARA. No los compartimos con nadie.</p>
+  <p class="privacy">Tus datos no se comparten con nadie, tampoco con tu empresa.</p>
 </form>
 
 <section id="res" aria-live="polite">
   <h2 id="rtitle">Tu resultado</h2>
-  <p class="sub">Puntuación sobre 100, según tus 10 respuestas.</p>
+  <p class="sub" id="rsub">Puntuación sobre 100, según tus 10 respuestas.</p>
   <div class="score"><div class="big" id="big">0</div><div><h3 id="lvl"></h3><p id="lvlp"></p></div></div>
   <div class="rows" id="rows"></div>
-  <h2>Tus 3 áreas a mejorar primero</h2>
+  <h2 id="rech">Tus 3 áreas a mejorar primero</h2>
   <ul class="recs" id="recs"></ul>
   <div class="cta">
-    <h3>Agenda tu diagnóstico gratis con YARA</h3>
-    <p>Envíanos tu resultado por WhatsApp. Te llamamos para revisar estos puntos con calma, en tu negocio y sin compromiso.</p>
-    <div class="btns"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Enviar mi resultado por WhatsApp</a><button class="btn ghost" type="button" id="edit" style="color:#fff;border-color:#ffffff66">Cambiar respuestas</button></div>
-    <small>Si el botón no abre WhatsApp, escríbenos al 829 731 4072.</small>
+    <h3 id="ctah"></h3>
+    <p id="ctap"></p>
+    <div class="btns"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"></a><button class="btn ghost" type="button" id="edit">Cambiar respuestas</button></div>
+    <small id="ctas"></small>
   </div>
 </section>
 </div></main>
@@ -130,56 +152,91 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 {
 const WA='18297314072';
 const AREAS=[
- {k:'v',n:'Ventas',r:'Escriban un proceso de venta sencillo (saludo, preguntas, cierre y seguimiento), entrenen al equipo en él y anoten por qué se pierde cada venta.'},
- {k:'s',n:'Servicio al cliente',r:'Identifiquen las 3 quejas que más se repiten y preparen al personal con respuestas claras y permiso para resolverlas sin llamarte.'},
- {k:'e',n:'Equipo y capacitación',r:'Un plan corto de capacitación al año baja la rotación y los errores. Empiecen por una buena inducción para el personal nuevo.'},
- {k:'g',n:'Gestión y procesos',r:'Pongan por escrito las tareas clave y calculen cuánto cuesta de verdad cada venta o servicio, para saber dónde se pierde dinero.'},
- {k:'t',n:'Tecnología e IA',r:'Empiecen con WhatsApp Business (catálogo y respuestas rápidas) y prueben la IA en tareas diarias como responder clientes o redactar.'}
+ {k:'c',n:'Comunicación',j:'Hagan una reunión corta y fija cada semana, con los acuerdos por escrito. Evita la mayoría de los malentendidos y retrasos.',e:'Cuando recibas una instrucción, repítela con tus palabras para confirmar, y deja por escrito (WhatsApp o correo) los acuerdos importantes.'},
+ {k:'p',n:'Forma de trabajar',j:'Pongan por escrito, paso a paso, las 5 tareas más importantes. Cuando un error se repita, corrijan la causa, no a la persona.',e:'Haz tu propia lista de pasos para las tareas que más se complican, y cuando veas un error que se repite, propón cómo evitarlo.'},
+ {k:'l',n:'Liderazgo y equipo',j:'Definan qué decisiones puede tomar cada persona sin consultar, y reconozcan en público lo que se hace bien. Sube el ánimo y te libera tiempo.',e:'Cuando lleves un problema, lleva también una propuesta de solución. Con el tiempo te ganas más espacio para decidir.'},
+ {k:'k',n:'Capacitación',j:'Un plan corto de capacitación al año y una buena inducción para el personal nuevo reducen errores y rotación.',e:'Pide que te muestren bien las tareas nuevas y aprovecha cursos cortos y gratuitos en línea sobre tu área de trabajo.'},
+ {k:'s',n:'Servicio y herramientas',j:'Anoten las 3 quejas que más se repiten y preparen al equipo con respuestas claras. Prueben WhatsApp Business o la IA en tareas diarias.',e:'Anota las quejas que más escuchas y cómo las resolviste. Prueba la IA para redactar mensajes u organizar tu día.'}
 ];
 const Q=[
- {a:'v',t:'¿Tu equipo sigue un proceso para vender o cada uno vende a su manera?',o:['Cada uno a su manera','Algo básico','Proceso claro']},
- {a:'v',t:'¿Sabes por qué no te compra un cliente que se va?',o:['No','A veces','Lo medimos']},
- {a:'s',t:'¿Cuántas quejas o reclamos repetidos recibes al mes?',o:['Muchas','Algunas','Casi ninguna']},
- {a:'s',t:'¿Tu personal sabe resolver un problema sin llamarte?',o:['Nunca','A veces','Siempre']},
- {a:'e',t:'¿Cada cuánto capacitas a tu personal?',o:['Nunca','Solo cuando entra','Varias veces al año']},
- {a:'e',t:'¿Qué tanto rota tu personal?',o:['Mucho','Normal','Poco']},
- {a:'g',t:'¿Tienes por escrito cómo se hacen las tareas clave?',o:['No','Algunas','Sí']},
- {a:'g',t:'¿Sabes cuánto te cuesta cada venta o servicio?',o:['No','Aproximado','Exacto']},
- {a:'t',t:'¿Usas herramientas digitales para vender o atender?',o:['No','Solo WhatsApp','Varias']},
- {a:'t',t:'¿Has probado la IA en tu negocio?',o:['No sé qué es','La he probado','La uso']}
+ {a:'c',t:'¿La información importante llega clara a todo el equipo?',o:['No','A veces','Siempre']},
+ {a:'c',t:'¿Los malentendidos entre compañeros o áreas causan errores o retrasos?',o:['Muy seguido','A veces','Casi nunca']},
+ {a:'p',t:'¿Las tareas clave están por escrito y todos las hacen igual?',o:['No','Algunas','Sí']},
+ {a:'p',t:'¿Se repiten los mismos errores?',o:['Mucho','A veces','Casi nunca']},
+ {a:'l',t:'¿Los problemas se resuelven sin tener que esperar al jefe?',o:['Nunca','A veces','Siempre']},
+ {a:'l',t:'¿Cómo está el ánimo y la motivación del equipo?',o:['Bajo','Regular','Bueno']},
+ {a:'k',t:'¿Cada cuánto reciben capacitación en tu trabajo?',o:['Nunca','Solo al entrar','Varias veces al año']},
+ {a:'k',t:'¿El personal nuevo recibe una inducción clara?',o:['No','Informal','Sí, con un plan']},
+ {a:'s',t:'¿Se repiten las mismas quejas en tu trabajo?',o:['Muchas','Algunas','Casi ninguna']},
+ {a:'s',t:'¿Usan herramientas digitales o IA para organizar el trabajo o atender?',o:['No','Algo','Varias']}
 ];
+const INTS=['Comunicación','Trabajo en equipo','Servicio y atención','Liderazgo','Organización y procesos','Herramientas digitales e IA','Manejo del estrés','Otro'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 $('qs').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><p><b>${i+1}.</b>${esc(q.t)}</p><div class="opts" role="radiogroup">${q.o.map((o,j)=>`<div class="opt"><input type="radio" name="q${i}" id="q${i}o${j}" value="${j}"><label for="q${i}o${j}">${esc(o)}</label></div>`).join('')}</div></div>`).join('');
+$('ints').innerHTML=INTS.map((t,j)=>`<div class="opt"><input type="checkbox" name="int" id="in${j}" value="${esc(t)}"><label for="in${j}">${esc(t)}</label></div>`).join('');
+const rol=()=>{const c=document.querySelector('input[name=rol]:checked');return c?c.value:''};
+const emp=()=>rol()==='Colaborador';
 const answers=()=>Q.map((_,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);return c?+c.value:null});
+const ints=()=>[...document.querySelectorAll('input[name=int]:checked')].map(c=>c.value);
 const prog=()=>{const n=answers().filter(v=>v!==null).length;$('fill').style.width=(n*10)+'%';$('prog').textContent=n+' de 10 respondidas'};
-$('qs').addEventListener('change',prog);
-const req=['nombre','empresa','sector','empleados','tel','reco'];
-$('frm').addEventListener('submit',e=>{
- e.preventDefault();
+const mode=()=>{
+ const e=emp();
+ $('conf').style.display=e?'block':'none';
+ document.querySelectorAll('[data-only=j]').forEach(el=>el.classList.toggle('hide',e));
+ document.querySelectorAll('[data-r=j]').forEach(el=>{el.querySelector('.rq').classList.toggle('hide',e);el.querySelector('.op').classList.toggle('hide',!e)});
+ $('s4').textContent=e?'Solo el nombre de la empresa es obligatorio. Nunca le decimos a tu empresa quién respondió.':'Para mostrarte el resultado y, si quieres, contactarte.';
+};
+mode();
+document.addEventListener('change',ev=>{if(ev.target.name==='rol')mode();prog()});
+$('frm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ document.querySelectorAll('.err').forEach(el=>el.classList.remove('err'));
+ if(!rol()){$('msg').textContent='Elige tu rol al inicio.';$('qrol').scrollIntoView({behavior:'smooth',block:'center'});return}
  const a=answers();const miss=a.findIndex(v=>v===null);
- req.forEach(id=>$(id).classList.remove('err'));
  if(miss>-1){$('msg').textContent='Falta responder la pregunta '+(miss+1)+'.';$('q'+miss).scrollIntoView({behavior:'smooth',block:'center'});return}
- const bad=req.filter(id=>!$(id).value.trim()||(id==='tel'&&$(id).value.replace(/\D/g,'').length<10));
- if(bad.length){bad.forEach(id=>$(id).classList.add('err'));$('msg').textContent=bad.includes('tel')&&$('tel').value.trim()?'Revisa el número de WhatsApp (10 dígitos).':'Completa los campos marcados con *.';$(bad[0]).focus();return}
+ const req=emp()?['empresa','sector','empleados','reco']:['nombre','empresa','sector','empleados','tel','reco'];
+ const telBad=$('tel').value.trim()&&$('tel').value.replace(/\D/g,'').length<10;
+ const bad=req.filter(id=>!$(id).value.trim());
+ if(telBad&&!bad.includes('tel'))bad.push('tel');
+ if(bad.length){bad.forEach(id=>$(id).classList.add('err'));$('msg').textContent=telBad?'Revisa el número de WhatsApp (10 dígitos).':'Completa los campos marcados con *.';$(bad[0]).focus();return}
  $('msg').textContent='';show(a);
 });
 function show(a){
+ const e=emp();const v=id=>$(id).value.trim();
  const sc=AREAS.map(ar=>{const pts=Q.reduce((s,q,i)=>s+(q.a===ar.k?a[i]:0),0);return{...ar,p:Math.round(pts/4*100)}});
- const tot=Math.round(a.reduce((s,v)=>s+v,0)/20*100);
- const lvl=tot>=75?['Negocio sólido','Tienes buenas bases. El siguiente paso es afinar al equipo para crecer sin depender tanto de ti.']:tot>=40?['Con oportunidades claras','Hay bases, pero varias áreas dependen de ti o de la suerte. Ahí está el dinero que se escapa.']:['Atención prioritaria','Tu negocio funciona gracias a tu esfuerzo diario. Ordenar estas áreas te devuelve tiempo y ventas.'];
+ const tot=Math.round(a.reduce((s,x)=>s+x,0)/20*100);
+ const lvl=tot>=75?['Buenas bases',e?'Tu lugar de trabajo funciona bien. Aún hay detalles que pueden hacer tu día más fácil.':'El equipo tiene buenas bases. El siguiente paso es afinarlo para crecer sin depender tanto de ti.']
+  :tot>=40?['Con oportunidades claras',e?'Hay cosas que funcionan y otras que hacen el trabajo más pesado de lo necesario.':'Hay bases, pero varias áreas dependen de ti o de la suerte. Ahí se pierden tiempo y dinero.']
+  :['Atención prioritaria',e?'El trabajo diario cuesta más esfuerzo del que debería. No es culpa tuya: son cosas que se pueden ordenar.':'El negocio funciona gracias a tu esfuerzo diario. Ordenar estas áreas te devuelve tiempo y tranquilidad.'];
  $('big').textContent=tot;$('big').className='big'+(tot<40?' low':'');
  $('lvl').textContent=lvl[0];$('lvlp').textContent=lvl[1];
- $('rtitle').textContent='Tu resultado, '+$('nombre').value.trim().split(/\s+/)[0];
+ const nm=v('nombre').split(/\s+/)[0];
+ $('rtitle').textContent=nm?'Tu resultado, '+nm:'Tu resultado';
  $('rows').innerHTML=sc.map(s=>`<div class="row"><span>${esc(s.n)}</span><div class="rt"><div class="rf${s.p<50?' low':''}" style="width:${Math.max(s.p,3)}%"></div></div><b>${s.p}</b></div>`).join('');
  const worst=[...sc].sort((x,y)=>x.p-y.p).slice(0,3);
- $('recs').innerHTML=worst.map(w=>`<li><strong>${esc(w.n)} · ${w.p}/100</strong>${esc(w.r)}</li>`).join('');
- const v=id=>$(id).value.trim();
- const txt=['Hola YARA, completé el diagnóstico para pymes y quiero agendar el diagnóstico gratis.','',
-  'Nombre: '+v('nombre'),'Cargo: '+(v('cargo')||'-'),'Empresa: '+v('empresa'),'Sector: '+v('sector'),'Empleados: '+v('empleados'),'WhatsApp: '+v('tel'),'Correo: '+(v('correo')||'-'),'Ciudad: '+(v('ciudad')||'-'),'Recomendado por: '+v('reco'),'',
+ $('rech').textContent=e?'3 consejos que puedes aplicar desde tu puesto':'Tus 3 áreas a mejorar primero';
+ $('recs').innerHTML=worst.map(w=>`<li><strong>${esc(w.n)} · ${w.p}/100</strong>${esc(e?w.e:w.j)}</li>`).join('');
+ const il=ints();
+ const datos=['Rol: '+rol(),'Empresa: '+v('empresa'),'Sector: '+v('sector'),'Personas en la empresa: '+v('empleados'),'Ciudad: '+(v('ciudad')||'-'),'Enviado por: '+v('reco')];
+ const pers=e?['Nombre: '+(v('nombre')||'(prefiere no decirlo)'),'WhatsApp: '+(v('tel')||'-')]:['Nombre: '+v('nombre'),'Cargo: '+(v('cargo')||'-'),'WhatsApp: '+v('tel'),'Correo: '+(v('correo')||'-')];
+ const txt=[e?'Hola, completé el diagnóstico de equipos de trabajo. Me gustaría que ofrezcan una capacitación en mi empresa, sin mencionarme.':'Hola, completé el diagnóstico de equipos de trabajo y quiero agendar la conversación gratis.','',
+  ...pers,...datos,'',
+  'Le interesa: '+(il.length?il.join(', '):'-'),'',
   'Puntuación total: '+tot+'/100 ('+lvl[0]+')',...sc.map(s=>s.n+': '+s.p),'',
   'Respuestas:',...Q.map((q,i)=>(i+1)+'. '+q.o[a[i]])].join('\n');
  $('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);
+ if(e){
+  $('ctah').textContent='¿Te gustaría una capacitación en tu empresa?';
+  $('ctap').textContent='Nosotros nos acercamos a tu empresa por nuestra cuenta, sin mencionarte nunca. Tu mensaje llega solo a nosotros.';
+  $('wa').textContent='Sí, enviar de forma confidencial';
+  $('ctas').textContent='Al enviar por WhatsApp verás tu número; solo lo vemos nosotros. Si el botón no abre, escríbenos al 829 731 4072.';
+ }else{
+  $('ctah').textContent='Agenda una conversación gratis';
+  $('ctap').textContent='Envíanos tu resultado por WhatsApp. Te llamamos para revisar estos puntos con calma, en tu negocio y sin compromiso.';
+  $('wa').textContent='Enviar mi resultado por WhatsApp';
+  $('ctas').textContent='Si el botón no abre WhatsApp, escríbenos al 829 731 4072.';
+ }
  $('frm').style.display='none';$('res').style.display='block';
  $('res').scrollIntoView({behavior:'smooth',block:'start'});
 }
